@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/read-only-studio]
+    branches: [main]
 
 permissions:
   contents: read
@@ -27,13 +27,19 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Generate the initial lockfile on the runner
-        if: hashFiles('package-lock.json') == ''
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Save the initial lockfile
-        if: hashFiles('package-lock.json') != ''
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Smoke-test routes and capture review screenshots
+        run: bash scripts/smoke.sh
+        env:
+          STUDIO_SNAPSHOT_DIR: ${{ runner.temp }}/studio-snapshots
+      - name: Save review screenshots
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: initial-package-lock
-          path: package-lock.json
+          name: studio-screenshots
+          path: ${{ runner.temp }}/studio-snapshots
           retention-days: 3
