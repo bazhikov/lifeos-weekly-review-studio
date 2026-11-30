@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">LifeOS / Weekly reviews</p>
+          <p className="eyebrow">LifeOS / Preview exercise</p>
           <h1>Cycle overview</h1>
           <p className="hero-intro">See what you planned, what you did, and what to carry into the next week.</p>
           <Link className="button button-light" href="/weeks/3">Open latest review</Link>
